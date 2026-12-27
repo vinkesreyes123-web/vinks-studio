@@ -441,17 +441,17 @@
           Reemplaza estos ejemplos por tus propios trabajos, piezas o enlaces cuando estés listo.
         </p>
 <article class="card">
-            <!-- Banner superior de la app -->
+         <!-- Banner superior más pequeño y centrado -->
             <img
               src="grafico_funciones_1024x500.png"
               alt="Banner de Vinks Light"
-              style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--border); display: block;"
+              style="width: 100%; max-width: 180px; height: auto; margin: 0 auto 16px; border-radius: 10px; border: 1px solid var(--border); display: block;"
             />
 
             <!-- Encabezado con ícono y título -->
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
               <img
-                src="icono_app_512x512.jpg"
+                src="icono_app_512x512.png"
                 alt="Ícono de Vinks Light"
                 style="width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border);"
               />
@@ -511,22 +511,64 @@
             </div>
           </div>
 
-          <form class="contact-form" action="mailto:contacto@tudominio.com" method="post" enctype="text/plain">
-            <div class="form-group">
-              <label for="nombre">Nombre</label>
-              <input type="text" id="nombre" name="Nombre" placeholder="Tu nombre" required />
-            </div>
-            <div class="form-group">
-              <label for="correo">Correo electrónico</label>
-              <input type="email" id="correo" name="Correo" placeholder="tu@correo.com" required />
-            </div>
-            <div class="form-group">
-              <label for="mensaje">Mensaje</label>
-              <textarea id="mensaje" name="Mensaje" placeholder="Cuéntame brevemente sobre tu idea o consulta..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Enviar mensaje</button>
-            <span class="form-note">
-              Nota: Al usar <code>mailto:</code> se abrirá la app de correo del visitante. Si prefieres envío directo desde la web sin abrir correo, cambia el atributo <code>action</code> por un enlace gratuito de Formspree o Web3Forms.
+          <form id="contactForm" class="contact-form" action="https://formspree.io/f/mdezybkd" method="POST">
+  <div class="form-group">
+    <label for="nombre">Nombre</label>
+    <input type="text" id="nombre" name="Nombre" placeholder="Tu nombre" required />
+  </div>
+
+  <div class="form-group">
+    <label for="correo">Correo electrónico</label>
+    <input type="email" id="correo" name="Correo" placeholder="tu@correo.com" required />
+  </div>
+
+  <div class="form-group">
+    <label for="mensaje">Mensaje</label>
+    <textarea id="mensaje" name="Mensaje" placeholder="Cuéntame brevemente sobre tu idea o consulta..." required></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+  <span id="formStatus" class="form-note" role="status" aria-live="polite">
+    Envío directo desde la web sin abrir tu app de correo.
+  </span>
+</form>
+
+<script>
+  (() => {
+    const form = document.getElementById("contactForm");
+    const statusEl = document.getElementById("formStatus");
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      statusEl.textContent = "Enviando...";
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          statusEl.textContent = "¡Mensaje enviado correctamente!";
+          form.reset();
+        } else {
+          statusEl.textContent = Array.isArray(data.errors)
+            ? data.errors.map((err) => err.message).join(", ")
+            : "No se pudo enviar el mensaje.";
+        }
+      } catch {
+        statusEl.textContent = "Error de conexión. Inténtalo de nuevo.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  })();
+</script>
             </span>
           </form>
         </div>
